@@ -1,0 +1,22 @@
+@startuml Кредитный конвейер (Camunda) - Изменяемый компонент
+
+skinparam roundcorner 15
+skinparam defaultTextAlignment center
+
+rectangle "Кредитный конвейер" as Conv {
+  [BPM Camunda] as Camunda #LightBlue
+  [Java Обработчики] as Java #LightGreen
+  database "Oracle DB" as OracleDB #LightYellow
+}
+
+[АБС] as ABS #Pink
+[Система скоринга] as Scoring #Orange
+[Менеджер кредитования] as Manager #LightGray
+
+ABS --> OracleDB : "Ежедневная синхронизация\nзаявок (через БД)"
+Camunda --> OracleDB : "Чтение/запись данных\nпроцесса"
+Camunda --> Java : "Вызов обработчиков\nбизнес-процессов"
+Java --> Scoring : "REST API запрос\nскоринга"
+Camunda --> Manager : "Веб-интерфейс\nдля работы с заявками"
+
+@enduml

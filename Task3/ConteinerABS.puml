@@ -1,0 +1,60 @@
+@startuml АБС - Диаграмма контейнеров
+
+!define RECTANGLE class
+skinparam groupInheritance 2
+
+title АБС - Контейнерная диаграмма (C4 Level 2)
+
+rectangle "Внешние системы" {
+  [Kafka\nБрокер сообщений] as Kafka
+  [Сервис депозитов] as DepositService
+  [Кредитный конвейер] as CreditConveyor
+}
+
+rectangle "Автоматизированная банковская система" {
+  [Десктоп клиент\nDelphi] as DesktopClient
+  [API слой\nPL/SQL] as ApiLayer
+  [Бизнес-логика\nPL/SQL] as BusinessLogic
+  [Очередь обработки\nзаявок] as ProcessingQueue
+}
+
+rectangle "Базы данных" {
+  [Oracle\nОсновная БД] as MainDB
+  [Oracle\nОперационные данные] as OperationalDB
+}
+
+rectangle "Внутренние системы" {
+  [Сервис отчетности] as ReportingService
+  [Модуль риск-менеджмента] as RiskManagement
+}
+
+' Connections
+Kafka --> ProcessingQueue : Поступление заявок
+DepositService --> Kafka : Отправка заявок
+
+DesktopClient --> ApiLayer : Внутренние вызовы
+ProcessingQueue --> BusinessLogic : Обработка заявок
+ApiLayer --> BusinessLogic : Бизнес-операции
+BusinessLogic --> MainDB : Транзакции
+BusinessLogic --> OperationalDB : Операционные данные
+
+BusinessLogic --> CreditConveyor : Данные для кредитов
+BusinessLogic --> RiskManagement : Анализ рисков
+BusinessLogic --> ReportingService : Генерация отчетов
+
+note right of BusinessLogic
+  Use Cases:
+  1. Обработка заявок из Kafka
+  2. Учет операций по счетам
+  3. Интеграция с кредитным конвейером
+  4. Управление рисками
+  5. Генерация финансовых отчетов
+end note
+
+note right of ProcessingQueue
+  Обеспечивает защиту АБС
+  от пиковых нагрузок через
+  асинхронную обработку
+end note
+
+@enduml
