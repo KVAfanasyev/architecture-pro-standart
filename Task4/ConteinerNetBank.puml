@@ -1,0 +1,57 @@
+@startuml Интернет-банк - Диаграмма контейнеров
+
+!define RECTANGLE class
+skinparam groupInheritance 2
+
+title Интернет-банк - Контейнерная диаграмма (C4 Level 2)
+
+rectangle "Клиентские устройства" {
+  [Мобильное приложение] as MobileApp
+  [Веб-браузер] as Browser
+}
+
+rectangle "Интернет-банк" {
+  [Веб-интерфейс\nASP.NET MVC 4.5] as WebUI
+  [API Gateway] as ApiGateway
+  [Сервис аутентификации] as AuthService
+  [Сервис депозитов] as DepositService
+  [Сервис клиентов] as ClientService
+  [Кеш ставок\nRedis] as Cache
+}
+
+rectangle "Базы данных" {
+  [MS SQL\nДанные клиентов] as ClientDB
+  [MS SQL\nЗаявки на депозиты] as DepositDB
+}
+
+rectangle "Внешние системы" {
+  [Kafka\nБрокер сообщений] as Kafka
+  [СМС-шлюз] as SMSGateway
+  [Сервис управления ставками] as RatesService
+}
+
+' Connections
+Browser --> WebUI : HTTP/HTTPS
+MobileApp --> ApiGateway : REST API
+WebUI --> ApiGateway : Внутренние вызовы
+ApiGateway --> AuthService : Проверка auth
+ApiGateway --> DepositService : Заявки на депозиты
+ApiGateway --> ClientService : Данные клиентов
+
+DepositService --> Cache : Кеш ставок
+DepositService --> DepositDB : CRUD операций
+ClientService --> ClientDB : Данные клиентов
+
+DepositService --> Kafka : Отправка заявок
+DepositService --> SMSGateway : СМС подтверждение
+DepositService --> RatesService : Получение ставок
+
+note right of DepositService
+  Use Cases:
+  1. Подача заявки на депозит
+  2. Расчет персонализированных ставок
+  3. СМС подтверждение
+  4. Интеграция с АБС через Kafka
+end note
+
+@enduml

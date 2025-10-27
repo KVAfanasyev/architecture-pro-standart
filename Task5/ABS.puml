@@ -1,0 +1,23 @@
+@startuml АБС - Изменяемый компонент (кредитный процесс)
+
+skinparam roundcorner 15
+skinparam defaultTextAlignment center
+
+rectangle "АБС" as ABS {
+  [Десктоп-клиент\n(Delphi)] as Client #LightBlue
+  database "Oracle DB" as OracleDB #LightYellow
+  [PL/SQL\nПроцедуры] as PLSQL #LightGreen
+}
+
+[Менеджер отделения] as Manager #LightGray
+[Кредитный конвейер] as Conv #Pink
+[Система скоринга] as Scoring #Orange
+
+Manager --> Client : "Регистрация заявки\nна кредит"
+Client --> OracleDB : "Сохранение заявки"
+PLSQL --> OracleDB : "Обработка операций\nи данных"
+OracleDB --> Conv : "Ежедневный экспорт\nзаявок (синхронизация)"
+Scoring --> OracleDB : "Запрос данных клиента\nдля скоринга"
+Conv --> OracleDB : "Импорт решений\nпо заявкам"
+
+@enduml

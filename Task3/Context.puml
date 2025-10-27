@@ -1,0 +1,59 @@
+@startuml Контекстная диаграмма MVP онлайн-открытия депозитов
+
+title Контекстная диаграмма - Система онлайн-открытия депозитов (MVP)
+
+skinparam defaultTextAlignment center
+skinparam roundCorner 15
+skinparam classBackgroundColor #F0F0F0
+skinparam classBorderColor #333333
+
+' Акторы
+actor "Клиент (новый)" as ClientNew
+actor "Клиент (существующий)" as ClientExisting
+actor "Сотрудник бэк-офиса" as BackOffice
+actor "Сотрудник кол-центра" as CallCenter
+
+' Границы систем
+rectangle "Банк Стандарт" as Bank {
+  rectangle "Веб-сайт\n(PHP/React.js)" as Website
+  rectangle "Интернет-банк\n(.NET/MVC)" as InternetBank
+  rectangle "Система кол-центра\n(Java/PostgreSQL)" as CallCenterSystem
+
+  rectangle "Система онлайн-депозитов" as DepositSystem {
+    rectangle "API-шлюз" as APIGateway
+    rectangle "Сервис депозитов\n(Java/Spring Boot)" as DepositService
+    rectangle "Сервис управления ставками\n(Java/Spring Boot)" as RateService
+    rectangle "Kafka\n(Брокер сообщений)" as Kafka
+    rectangle "База данных заявок\n(MS SQL)" as DepositDB
+  }
+
+  rectangle "АБС\n(Oracle/Delphi)" as ABS
+  rectangle "СМС-шлюз" as SMSGateway
+}
+
+rectangle "Внешние системы" as External {
+  rectangle "Телеком-оператор" as Telecom
+}
+
+' Основные связи
+ClientNew --> Website : "Подача заявки\nна депозит"
+ClientExisting --> InternetBank : "Подача заявки\nс персонализированными ставками"
+BackOffice --> RateService : "Управление\nставками"
+CallCenter --> CallCenterSystem : "Обработка\nобращений"
+
+Website --> APIGateway : "REST API\nзаявки"
+InternetBank --> APIGateway : "REST API\nзаявки"
+CallCenterSystem --> APIGateway : "REST API\nстатусы заявок"
+
+APIGateway --> DepositService : "Обработка\nзапросов"
+DepositService --> RateService : "Расчет\nставок"
+DepositService --> DepositDB : "Сохранение\nданных"
+DepositService --> Kafka : "Отправка\nсобытий"
+DepositService --> SMSGateway : "СМС-\nуведомления"
+
+Kafka --> ABS : "Асинхронная\nпередача данных"
+Kafka --> CallCenterSystem : "Уведомления\nо новых заявках"
+
+SMSGateway --> Telecom : "Отправка\nСМС"
+
+@enduml

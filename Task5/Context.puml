@@ -1,0 +1,37 @@
+@startuml Контекст процесса кредитования - Изменяемые компоненты
+!define RECTANGLE class
+
+skinparam defaultTextAlignment center
+skinparam roundcorner 15
+skinparam classBackgroundColor White
+skinparam classBorderColor Black
+
+RECTANGLE "Клиент" as Client #LightBlue
+
+rectangle "Банк Стандарт" as Bank #LightYellow {
+
+  RECTANGLE "Менеджер\nотделения" as Manager #LightGreen
+  RECTANGLE "Менеджер\nкредитования" as CreditManager #LightGreen
+
+  RECTANGLE "АБС\n(Автоматизированная\nБанковая Система)" as ABS #Pink
+  RECTANGLE "Кредитный\nконвейер\n(Camunda)" as CreditConveyor #Pink
+  RECTANGLE "Система\nкредитного\nскоринга" as Scoring #Pink
+
+}
+
+RECTANGLE "Бюро кредитных\nисторий (БКИ)" as BKI #LightGray
+
+' Основные взаимодействия
+Client --> Manager : "Подает заявку\nна кредит"
+Manager --> ABS : "Регистрирует\nзаявку"
+ABS --> CreditConveyor : "Передает заявки\n(раз в сутки)"
+CreditConveyor --> CreditManager : "Направляет\nна рассмотрение"
+CreditManager --> CreditConveyor : "Инициирует\nскоринг"
+CreditConveyor --> Scoring : "API запрос\nскоринга"
+Scoring --> ABS : "Запрашивает данные\nклиента"
+Scoring --> BKI : "Онлайн запрос\nкредитной истории"
+Scoring --> CreditConveyor : "Возвращает\nрезультат скоринга"
+CreditConveyor --> ABS : "Передает решение\n(раз в сутки)"
+ABS --> Client : "Зачисляет средства\nна счет"
+
+@enduml

@@ -1,0 +1,22 @@
+@startuml Система кредитного скоринга - Изменяемый компонент
+
+skinparam roundcorner 15
+skinparam defaultTextAlignment center
+
+rectangle "Система скоринга" as Scoring {
+  [Flask REST API] as API #LightBlue
+  [ML Модель] as ML #LightGreen
+  database "PostgreSQL" as PG #LightYellow
+}
+
+[Кредитный конвейер] as Conv #Pink
+[АБС] as ABS #Orange
+[БКИ] as BKI #LightGray
+
+Conv --> API : "REST API запрос\nскоринга"
+API --> ABS : "Запрос данных клиента\n(история платежей)"
+API --> BKI : "Онлайн запрос\nкредитной истории"
+API --> ML : "Расчет скоринга\nна основе модели"
+API --> PG : "Сохранение результатов\nи логов"
+
+@enduml
